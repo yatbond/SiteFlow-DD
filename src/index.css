@@ -1,0 +1,89 @@
+@import "tailwindcss";
+
+/* SiteFlow — Industrial Construction Theme */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---- Base Styles ---- */
+
+:root {
+  --color-primary: #f59e0b;       /* amber-500 */
+  --color-primary-dark: #d97706;  /* amber-600 */
+  --color-danger: #dc2626;         /* red-600 */
+  --color-success: #16a34a;        /* green-600 */
+  --color-warning: #ea580c;        /* orange-600 */
+  
+  /* Industrial UI minimum sizes */
+  --touch-target-min: 48px;
+  --font-size-field: 16px; /* prevents iOS zoom on focus */
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  html {
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900 antialiased;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  }
+  
+  .dark body {
+    @apply bg-gray-900 text-gray-100;
+  }
+  
+  /* Prevent iOS zoom on input focus */
+  input, select, textarea {
+    font-size: var(--font-size-field);
+  }
+  
+  /* Minimum touch target for all interactive elements */
+  button, a, [role="button"], select {
+    min-height: var(--touch-target-min);
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-gray-300 dark:bg-gray-600 rounded-full;
+  }
+}
+
+/* ---- Utility Classes ---- */
+
+@layer utilities {
+  /* Outdoor-readable high contrast text */
+  .text-outdoor {
+    @apply font-semibold;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+  }
+  
+  .dark .text-outdoor {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  }
+  
+  /* Step indicator */
+  .step-active {
+    @apply bg-amber-500 text-gray-900;
+  }
+  
+  .step-complete {
+    @apply bg-green-500 text-white;
+  }
+  
+  .step-pending {
+    @apply bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400;
+  }
+}

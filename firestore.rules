@@ -1,0 +1,126 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper: check if user is authenticated
+    function isAuth() {
+      return request.auth != null;
+    }
+    
+    // Helper: get user role from users collection
+    function getUserRole(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data.role;
+    }
+    
+    // Helper: check if user is manager or above
+    function isManagerOrAbove() {
+      return isAuth() && 
+        (getUserRole(request.auth.uid) == 'manager' || 
+         getUserRole(request.auth.uid) == 'superuser');
+    }
+    
+    // Helper: check if user is superuser
+    function isSuperuser() {
+      return isAuth() && getUserRole(request.auth.uid) == 'superuser';
+    }
+    
+    // Helper: user owns this document
+    function isOwner(userId) {
+      return isAuth() && request.auth.uid == userId;
+    }
+    
+    // ---- Reports ----
+    match /reports/{reportId} {
+      // Foremen/subcons can create their own reports
+      allow create: if isAuth() && request.resource.data.foremanId == request.auth.uid;
+      // Foremen can read own reports; managers/estimators can read all
+      allow read: if isAuth() && 
+        (resource.data.foremanId == request.auth.uid || isManagerOrAbove());
+      // Edit within 72h window (enforced by app logic)
+      allow update: if isAuth() && 
+        (resource.data.foremanId == request.auth.uid || isManagerOrAbove());
+      // Only managers/superusers can delete
+      allow delete: if isAuth() && isManagerOrAbove();
+    }
+    
+    // ---- Reference Data (read-only for all, write for superuser) ----
+    match /trades/{doc} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    match /laborRoles/{doc} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    match /plantCatalog/{doc} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    match /constraints/{doc} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    match /weatherOptions/{doc} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    
+    // ---- Sites ----
+    match /sites/{siteId} {
+      allow read: if isAuth();
+      allow write: if isAuth() && isSuperuser();
+    }
+    
+    // ---- Users ----
+    match /users/{userId} {
+      allow read: if isAuth() && (isOwner(userId) || isManagerOrAbove());
+      allow create: if isAuth() && isSuperuser();
+      allow update: if isAuth() && (isOwner(userId) || isSuperuser());
+      allow delete: if isAuth() && isSuperuser();
+    }
+    
+    // ---- Target Rates ----
+    match /targetRates/{rateId} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if isAuth() && isManagerOrAbove();
+    }
+    match /targetRateHistory/{id} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if isAuth() && isManagerOrAbove();
+    }
+    
+    // ---- Duplicate Groups ----
+    match /duplicateGroups/{groupId} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if isAuth() && isManagerOrAbove();
+    }
+    
+    // ---- Audit Log ----
+    match /auditLog/{logId} {
+      allow read: if isAuth() && isSuperuser();
+      allow create: if isAuth() && isManagerOrAbove();
+      allow update, delete: if false; // immutable
+    }
+    
+    // ---- Analytics (pre-aggregated) ----
+    match /analytics/daily/{dateId} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if false; // written by Cloud Functions only
+    }
+  }
+}
+
+// Firebase Storage Rules
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Photos: authenticated users can upload to their own folder
+    match /reports/{userId}/{allPaths=**} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if isAuth() && request.auth.uid == userId;
+    }
+    // Safety photos
+    match /safety/{userId}/{allPaths=**} {
+      allow read: if isAuth() && isManagerOrAbove();
+      allow write: if isAuth() && request.auth.uid == userId;
+    }
+  }
+}
