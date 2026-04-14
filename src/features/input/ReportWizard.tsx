@@ -36,10 +36,10 @@ async function getFirestore() {
 }
 
 export function ReportWizard() {
-  const { lang } = useI18n();
+  useI18n();
   const { appUser } = useAuth();
   const navigate = useNavigate();
-  const autoSaveTimer = useRef<ReturnType<typeof setTimeout>>();
+  const autoSaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const [currentStep, setCurrentStep] = useState(0);
   const [completedSteps, setCompletedSteps] = useState<Set<number>>(new Set());
@@ -63,7 +63,7 @@ export function ReportWizard() {
 
   useEffect(() => {
     loadDraft().then(saved => {
-      if (saved) setDraft(prev => ({ ...defaultDraft, ...saved }));
+      if (saved) setDraft(_prev => ({ ...defaultDraft, ...saved }));
     });
   }, []);
 

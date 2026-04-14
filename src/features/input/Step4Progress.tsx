@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { useI18n } from '../../shared/i18n';
 import { useWeatherOptions } from '../../data';
-import { Input, Card, Button, Badge, Select } from '../../shared/components/UI';
+import { Input, Card, Badge } from '../../shared/components/UI';
 import { StepContainer } from './StepIndicator';
 import type { ReportDraft } from '../../types';
 

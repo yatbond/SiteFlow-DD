@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { db as localDb, setLastSyncTime, getLastSyncTime } from '../db/dexie';
+import { db as localDb, setLastSyncTime } from '../db/dexie';
 import type { Trade, PlantCatalog, LaborRole, Constraint, WeatherOption, Site } from '../types';
 
 // Check if Firebase is actually configured

@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useI18n } from '../../shared/i18n';
 import { useLaborRoles, usePlantCatalog, useConstraints } from '../../data';
-import { Card, Button } from '../../shared/components/UI';
+import { Card } from '../../shared/components/UI';
 import { StepContainer } from './StepIndicator';
 import type { ReportDraft, LabourEntry, PlantEntry } from '../../types';
 
@@ -16,7 +16,7 @@ export function Step3Resources({ draft, onUpdate, onBack, onNext }: Props) {
   const { t, lang } = useI18n();
   const { laborRoles } = useLaborRoles();
   const { plantCatalog } = usePlantCatalog();
-  const { constraints, constraintsByCategory } = useConstraints();
+  const { constraintsByCategory } = useConstraints();
 
   const labour = draft.labour || [];
   const plants = draft.plants || [];
@@ -53,26 +53,6 @@ export function Step3Resources({ draft, onUpdate, onBack, onNext }: Props) {
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedBrand, setSelectedBrand] = useState<string>('');
 
-  // Brands available for the selected category
-  const brandsForCategory = useMemo(() => {
-    if (!selectedCategory) return [];
-    const cat = selectedCategory;
-    const plantsInCat = plantCatalog.filter(p =>
-      (lang === 'zh' ? (p.categoryZh || p.category) : (p.categoryEn || p.category)) === cat
-    );
-    return [...new Set(plantsInCat.map(p => p.brand))];
-  }, [selectedCategory, plantCatalog, lang]);
-
-  // Models available for the selected brand
-  const modelsForBrand = useMemo(() => {
-    if (!selectedBrand) return [];
-    const cat = selectedCategory;
-    return plantCatalog.filter(p =>
-      (lang === 'zh' ? (p.categoryZh || p.category) : (p.categoryEn || p.category)) === cat &&
-      p.brand === selectedBrand
-    );
-  }, [selectedCategory, selectedBrand, plantCatalog, lang]);
-
   const addPlant = () => {
     const next = [...plants, { catalogId: '', hours: 0, isOperational: true }];
     onUpdate({ plants: next });
@@ -88,23 +68,7 @@ export function Step3Resources({ draft, onUpdate, onBack, onNext }: Props) {
     onUpdate({ plants: plants.filter((_, i) => i !== idx) });
   };
 
-  // Handle plant selection: reset brand when category changes, reset model when brand changes
-  const handleCategoryChange = (idx: number, category: string) => {
-    setSelectedCategory(category);
-    setSelectedBrand('');
-    updatePlant(idx, { catalogId: '' });
-  };
-
-  const handleBrandChange = (idx: number, brand: string) => {
-    setSelectedBrand(brand);
-    updatePlant(idx, { catalogId: '' });
-  };
-
-  const handleModelChange = (idx: number, catalogId: string) => {
-    updatePlant(idx, { catalogId });
-  };
-
-  // ---- Constraint Toggle ----
+  // Constraint Toggle
   const toggleConstraint = (id: string) => {
     const next = selectedConstraints.includes(id)
       ? selectedConstraints.filter(c => c !== id)
@@ -122,11 +86,7 @@ export function Step3Resources({ draft, onUpdate, onBack, onNext }: Props) {
     return acc;
   }, {} as Record<string, typeof laborRoles>);
 
-  // Resolve plant display name from catalogId
-  const plantName = (catalogId: string) => {
-    const p = plantCatalog.find(pc => pc.id === catalogId);
-    return p ? `${p.brand} ${p.model}` : '';
-  };
+  // plantName helper removed (unused)
 
   return (
     <StepContainer

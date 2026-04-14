@@ -1,5 +1,5 @@
 import { useI18n } from '../../shared/i18n';
-import { Card, Badge, Button } from '../../shared/components/UI';
+import { Card } from '../../shared/components/UI';
 import type { ReportDraft } from '../../types';
 
 interface Props {

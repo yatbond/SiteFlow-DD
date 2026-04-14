@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { useI18n } from '../../shared/i18n';
 
 interface StepIndicatorProps {

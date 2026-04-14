@@ -5,7 +5,7 @@ import { Card, Badge, EmptyState, Spinner, Button } from '../../../shared/compon
 import type { Report } from '../../../types';
 
 export function DuplicateResolution() {
-  const { t } = useI18n();
+  const { t: _t } = useI18n();
   const [duplicates, setDuplicates] = useState<Report[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -38,13 +38,13 @@ export function DuplicateResolution() {
             <div className="flex items-center justify-between mb-2">
               <div>
                 <p className="font-medium text-gray-900 dark:text-white">{r.date} — {r.workFront}</p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">Foreman: {r.foremanId} · {r.quantityDone} {r.unit}</p>
+                <p className="text-sm text-gray-500 dark:text-gray-400">Foreman: {(r.foremanId ?? '')} · {r.quantityDone} {(r.unit ?? '')}</p>
               </div>
               <Badge variant="yellow">⚠</Badge>
             </div>
             <div className="flex gap-2">
-              <Button size="sm" variant="primary" onClick={() => handleResolve(r.id, 'adopted')}>Adopt</Button>
-              <Button size="sm" variant="secondary" onClick={() => handleResolve(r.id, 'separate')}>Separate</Button>
+              <Button size="sm" variant="primary" onClick={() => handleResolve(r.id!, 'adopted')}>Adopt</Button>
+              <Button size="sm" variant="secondary" onClick={() => handleResolve(r.id!, 'separate')}>Separate</Button>
             </div>
           </Card>
         ))}

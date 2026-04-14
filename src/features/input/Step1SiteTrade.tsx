@@ -1,9 +1,7 @@
-import { useState, useCallback, useRef } from 'react';
 import { useI18n } from '../../shared/i18n';
-import { useSites } from '../../data';
-import { useTrades } from '../../data';
+import { useSites, useTrades } from '../../data';
 import { useBilingualSearch } from '../../shared/hooks';
-import { Select, Card, Input } from '../../shared/components/UI';
+import { Input, Select } from '../../shared/components/UI';
 import { StepContainer } from './StepIndicator';
 import type { ReportDraft } from '../../types';
 
@@ -60,7 +58,7 @@ export function Step1SiteTrade({ draft, onUpdate, onNext }: Props) {
             }))}
             placeholder={sitesLoading ? t('common.loading') : t('input.selectSite')}
             value={draft.siteId || ''}
-            onChange={e => onUpdate({ siteId: e.target.value, tradeId: undefined })}
+            onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onUpdate({ siteId: e.target.value, tradeId: undefined })}
           />
           {selectedSite && (
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">

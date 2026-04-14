@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { collection, getDocs, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
+import { Card, Input, Button, Badge } from '../../shared/components/UI';
 import { useI18n } from '../../shared/i18n';
-import { Card, Input, Button, Badge, Select } from '../../shared/components/UI';
-import type { Trade, PlantCatalog, LaborRole, Constraint } from '../../types';
 
 export function ReferenceDataManager() {
   const { t, lang } = useI18n();

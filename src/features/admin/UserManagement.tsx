@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc } from 'firebase/firestore';
+import { collection, getDocs, addDoc, updateDoc, doc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { useI18n } from '../../shared/i18n';
 import { Card, Input, Button, Badge, Select } from '../../shared/components/UI';

@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { useI18n } from '../i18n';
 
 // ---- Bilingual Keyword Search ----
 // Searches both EN and 繁體中文 fields

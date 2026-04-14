@@ -1,8 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import { useI18n } from '../../shared/i18n';
 import { db as localDb } from '../../db/dexie';
-import { useBilingualSearch, useAutoSuggest } from '../../shared/hooks';
-import { Card, Input, Button, Badge } from '../../shared/components/UI';
+import { Input } from '../../shared/components/UI';
 import { StepContainer } from './StepIndicator';
 import type { ReportDraft } from '../../types';
 

@@ -21,7 +21,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback((key: TranslationKey, params?: Record<string, string>): string => {
-    let text = translations[lang][key] || translations.en[key] || key;
+    let text: string = translations[lang][key] || translations.en[key] || key;
     if (params) {
       Object.entries(params).forEach(([k, v]) => {
         text = text.replace(`{${k}}`, v);

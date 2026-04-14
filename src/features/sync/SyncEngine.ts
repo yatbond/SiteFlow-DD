@@ -1,11 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
-import { collection, addDoc, doc, updateDoc, onSnapshot } from 'firebase/firestore';
+import { collection, addDoc, doc, updateDoc } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { db as localDb } from '../../db/dexie';
 import { useAuth } from '../../auth/context';
-import { useI18n } from '../../shared/i18n';
-import { SyncIndicator } from '../../shared/components/UI';
-import type { SyncQueueItem } from '../../types';
 
 // ---- Online Status Hook ----
 export function useOnlineStatus() {
@@ -27,7 +24,7 @@ export function useOnlineStatus() {
 
 // ---- Sync Engine ----
 export function useSyncEngine() {
-  const { appUser } = useAuth();
+  useAuth(); // keep hook call for future use
   const isOnline = useOnlineStatus();
   const [pendingCount, setPendingCount] = useState(0);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -56,7 +53,7 @@ export function useSyncEngine() {
           if (item.operation === 'add') {
             await addDoc(collection(db, item.collection), item.data);
           } else if (item.operation === 'update') {
-            await updateDoc(doc(db, item.collection, item.docId), item.data);
+            await updateDoc(doc(db, item.collection, item.docId!), item.data);
           }
           // Remove from queue on success
           await localDb.syncQueue.delete(item.id);
@@ -91,7 +88,7 @@ export function useSyncEngine() {
   useEffect(() => {
     if ('serviceWorker' in navigator && 'SyncManager' in window) {
       navigator.serviceWorker.ready.then(reg => {
-        reg.sync.register('siteflow-sync').catch(() => {
+        (reg as any).sync.register('siteflow-sync').catch(() => {
           // Fallback: try immediately
           processQueue();
         });

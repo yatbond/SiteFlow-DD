@@ -1,9 +1,9 @@
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { db as localDb } from '../../db/dexie';
 import { useI18n } from '../../shared/i18n';
-import { Card, Input, Button, Badge, Select } from '../../shared/components/UI';
+import { Card, Input, Button, Badge } from '../../shared/components/UI';
 import type { Report } from '../../types';
 
 interface ExportFilters {

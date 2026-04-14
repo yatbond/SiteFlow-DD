@@ -1,5 +1,4 @@
 import { useI18n } from '../i18n';
-import { Spinner } from './UI';
 
 interface PlaceholderScreenProps {
   title: string;

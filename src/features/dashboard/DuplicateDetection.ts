@@ -2,8 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
 import { db } from '../../firebase/config';
 import { db as localDb } from '../../db/dexie';
-import { useI18n } from '../../shared/i18n';
-import { Card, Badge, Button } from '../../shared/components/UI';
 import type { Report, ReportDraft } from '../../types';
 
 // ---- Anti-Copy Check ----
@@ -23,15 +21,16 @@ export function useAntiCopyCheck(draft: Partial<ReportDraft> | null) {
 
     async function check() {
       try {
+        const d = draft!;
         // Check local DB first (faster)
         const localReports = await localDb.reports
-          .where('foremanId').equals(draft.foremanId!)
+          .where('foremanId').equals(d.foremanId!)
           .toArray();
 
         const sameTradeWorkfront = localReports.filter(r =>
-          r.tradeId === draft.tradeId &&
-          r.workFront === draft.workFront &&
-          r.date !== draft.date // Exclude today's draft
+          r.tradeId === d.tradeId &&
+          r.workFront === d.workFront &&
+          r.date !== d.date // Exclude today's draft
         ).sort((a, b) => (b.submittedAt || '').localeCompare(a.submittedAt || ''));
 
         if (sameTradeWorkfront.length === 0) {
@@ -40,7 +39,7 @@ export function useAntiCopyCheck(draft: Partial<ReportDraft> | null) {
         }
 
         const prev = sameTradeWorkfront[0];
-        const sim = calculateSimilarity(draft, prev);
+        const sim = calculateSimilarity(d, prev);
 
         setCopyWarning({
           isSimilar: sim > 0.85,

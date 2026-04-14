@@ -237,7 +237,6 @@ export const translations = {
 
     // Export (new keys)
     'export.title': 'Export CSV',
-    'export.dateRange': 'Date Range',
     'export.from': 'From',
     'export.to': 'To',
     'export.preview': 'Preview',
@@ -476,7 +475,6 @@ export const translations = {
 
     // Export (new keys)
     'export.title': '匯出CSV',
-    'export.dateRange': '日期範圍',
     'export.from': '由',
     'export.to': '至',
     'export.preview': '預覽',
